@@ -1,4 +1,4 @@
-// This file has been replaced by admin-storage-supabase-only.ts
-// All localStorage functionality has been removed to ensure real-time cross-browser sync
+// Legacy file - all functionality moved to admin-storage-supabase-only.ts
+// This file now only re-exports to maintain compatibility
 
 export * from './admin-storage-supabase-only';
