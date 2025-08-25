@@ -88,17 +88,7 @@ supabase
     } else {
       console.log('✅ Supabase connection test successful:', data);
     }
+  })
+  .catch((error) => {
+    console.error('❌ Supabase connection test error:', error);
   });
-
-// Monitor real-time connection status
-supabase.realtime.onOpen(() => {
-  console.log('🔗 Supabase real-time connection opened');
-});
-
-supabase.realtime.onClose(() => {
-  console.log('🔗 Supabase real-time connection closed');
-});
-
-supabase.realtime.onError((error) => {
-  console.error('❌ Supabase real-time connection error:', error);
-});
