@@ -10,7 +10,7 @@ import {
   getAdminData,
   saveSection,
   SeoData,
-} from "@/lib/admin-storage-supabase";
+} from "@/lib/admin-storage-supabase-only";
 import { Search } from "lucide-react";
 
 export function SeoForm() {
