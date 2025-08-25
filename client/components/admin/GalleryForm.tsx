@@ -10,7 +10,7 @@ import {
   getAdminData,
   saveSection,
   GalleryData,
-} from "@/lib/admin-storage-supabase";
+} from "@/lib/admin-storage-supabase-only";
 import { Settings, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 

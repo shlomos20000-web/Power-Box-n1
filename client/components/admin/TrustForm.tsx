@@ -10,7 +10,7 @@ import {
   getAdminData,
   saveSection,
   TrustData,
-} from "@/lib/admin-storage-supabase";
+} from "@/lib/admin-storage-supabase-only";
 import { Shield } from "lucide-react";
 
 export function TrustForm() {

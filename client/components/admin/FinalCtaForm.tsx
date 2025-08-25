@@ -13,7 +13,7 @@ import {
   getAdminData,
   saveSection,
   FinalCtaData,
-} from "@/lib/admin-storage-supabase";
+} from "@/lib/admin-storage-supabase-only";
 import {
   Megaphone,
   Plus,
