@@ -284,7 +284,7 @@ export const defaultAdminData: AdminData = {
         id: "3",
         name: "Emily Rodriguez",
         photo:
-          "https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=688&q=80",
+          "https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&ixid=M3wxMJA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=688&q=80",
         rating: 5,
         review:
           "The perfect gift! Sent this to my brother in college and he was thrilled. Quality snacks and beautiful presentation with the greeting card.",
@@ -434,6 +434,14 @@ export const defaultAdminData: AdminData = {
 // Check if Supabase is properly configured
 export async function checkSupabaseConnection(): Promise<boolean> {
   try {
+    console.log("Testing Supabase connection...");
+    
+    // Check if supabase client is available
+    if (!supabase) {
+      console.error("Supabase client is not initialized");
+      return false;
+    }
+
     // Simple test to see if we can connect to Supabase
     const { error } = await supabase
       .from("admin_content")
@@ -442,12 +450,22 @@ export async function checkSupabaseConnection(): Promise<boolean> {
 
     if (error) {
       console.error("Supabase connection error:", error);
+      console.error("Error details:", {
+        message: error.message,
+        code: error.code,
+        details: error.details,
+        hint: error.hint
+      });
       return false;
     }
 
+    console.log("Supabase connection successful");
     return true;
   } catch (error) {
     console.error("Supabase connection test failed:", error);
+    console.error("Error type:", typeof error);
+    console.error("Error name:", error?.name);
+    console.error("Error message:", error?.message);
     return false;
   }
 }
@@ -541,22 +559,53 @@ export async function deleteImage(url: string): Promise<boolean> {
 // Get admin data from Supabase only - no localStorage fallback
 export async function getAdminData(): Promise<AdminData> {
   try {
+    console.log("Starting getAdminData...");
+    
+    // Debug: Check if supabase client is available
+    if (!supabase) {
+      console.error("Supabase client is not available");
+      throw new Error("Supabase client is not initialized");
+    }
+
+    console.log("Supabase client is available, making request...");
+    
     const { data, error } = await supabase
       .from("admin_content")
       .select("*")
       .order("section");
 
+    console.log("Supabase request completed. Data:", data?.length || 0, "records. Error:", error);
+
     if (error) {
       console.error("Error fetching admin data:", error);
+      console.error("Error details:", {
+        message: error.message,
+        code: error.code,
+        details: error.details,
+        hint: error.hint
+      });
+      
+      // If it's a network error, return defaults instead of throwing
+      if (error.message?.includes('Failed to fetch') || error.code === 'NETWORK_ERROR') {
+        console.warn("Network error detected, falling back to default data");
+        return defaultAdminData;
+      }
+      
       throw new Error(`Failed to fetch data from Supabase: ${error.message}`);
     }
 
     if (!data || data.length === 0) {
       console.log("No admin data found in Supabase, initializing with defaults");
       // Initialize with default data
-      await saveAdminData(defaultAdminData);
+      try {
+        await saveAdminData(defaultAdminData);
+      } catch (saveError) {
+        console.warn("Failed to save default data, but continuing with defaults:", saveError);
+      }
       return defaultAdminData;
     }
+
+    console.log("Processing", data.length, "admin data records...");
 
     // Reconstruct AdminData object from database rows
     const adminData: Partial<AdminData> = {};
@@ -611,9 +660,23 @@ export async function getAdminData(): Promise<AdminData> {
       lastUpdated: adminData.lastUpdated || new Date().toISOString(),
     };
 
+    console.log("Successfully loaded and processed admin data");
     return completeData;
   } catch (error) {
     console.error("Failed to fetch admin data:", error);
+    console.error("Error details:", {
+      name: error?.name,
+      message: error?.message,
+      stack: error?.stack,
+      type: typeof error
+    });
+    
+    // If it's a network error, return defaults instead of throwing
+    if (error?.message?.includes('Failed to fetch') || error?.name === 'TypeError') {
+      console.warn("Network/TypeError detected, falling back to default data");
+      return defaultAdminData;
+    }
+    
     throw new Error(`Cannot load data from Supabase: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }
@@ -621,6 +684,8 @@ export async function getAdminData(): Promise<AdminData> {
 // Save admin data to Supabase only - no localStorage fallback
 export async function saveAdminData(data: Partial<AdminData>): Promise<void> {
   try {
+    console.log("Starting saveAdminData...");
+    
     // Save each section separately with lastUpdated timestamp
     const dataWithTimestamp = {
       ...data,
@@ -681,6 +746,8 @@ export async function saveSection<K extends keyof AdminData>(
   data: AdminData[K],
 ): Promise<void> {
   try {
+    console.log(`Starting saveSection for ${section}...`);
+    
     const { error } = await supabase.from("admin_content").upsert(
       {
         section: section as string,
@@ -697,7 +764,20 @@ export async function saveSection<K extends keyof AdminData>(
     }
 
     // Also update lastUpdated
-    await saveSection("lastUpdated" as K, new Date().toISOString() as AdminData[K]);
+    const { error: lastUpdatedError } = await supabase.from("admin_content").upsert(
+      {
+        section: "lastUpdated",
+        data: new Date().toISOString(),
+      },
+      {
+        onConflict: "section",
+      },
+    );
+
+    if (lastUpdatedError) {
+      console.warn("Failed to update lastUpdated:", lastUpdatedError);
+      // Don't throw, as the main section was saved successfully
+    }
 
     console.log(`Successfully saved ${section} to Supabase`);
   } catch (error) {
@@ -709,10 +789,14 @@ export async function saveSection<K extends keyof AdminData>(
 // Initialize Supabase schema and setup if needed
 export async function initializeSupabase(): Promise<boolean> {
   try {
+    console.log("Initializing Supabase...");
+    
     // Test connection first
     const connected = await checkSupabaseConnection();
     if (!connected) {
-      throw new Error("Cannot connect to Supabase");
+      console.warn("Cannot connect to Supabase, but continuing...");
+      // Don't throw error, just return false so app can continue with defaults
+      return false;
     }
 
     // Try to initialize with default data if no data exists
@@ -724,25 +808,36 @@ export async function initializeSupabase(): Promise<boolean> {
     if (error && error.code === "42P01") {
       // Table doesn't exist, need to create schema
       console.log("Admin content table doesn't exist, creating schema...");
-      const response = await fetch('/api/supabase-setup', {
-        method: 'POST',
-      });
-      
-      if (!response.ok) {
-        throw new Error('Failed to setup Supabase schema');
+      try {
+        const response = await fetch('/api/supabase-setup', {
+          method: 'POST',
+        });
+        
+        if (!response.ok) {
+          throw new Error('Failed to setup Supabase schema');
+        }
+
+        const result = await response.json();
+        console.log('Supabase setup result:', result);
+
+        // Initialize with default data
+        await saveAdminData(defaultAdminData);
+      } catch (setupError) {
+        console.warn("Failed to setup Supabase schema:", setupError);
+        return false;
       }
-
-      const result = await response.json();
-      console.log('Supabase setup result:', result);
-
-      // Initialize with default data
-      await saveAdminData(defaultAdminData);
     } else if (!error && (!data || data.length === 0)) {
       // Table exists but no data, initialize with defaults
       console.log("Initializing Supabase with default data");
-      await saveAdminData(defaultAdminData);
+      try {
+        await saveAdminData(defaultAdminData);
+      } catch (saveError) {
+        console.warn("Failed to save initial data:", saveError);
+        return false;
+      }
     }
 
+    console.log("Supabase initialization completed successfully");
     return true;
   } catch (error) {
     console.error("Failed to initialize Supabase:", error);
