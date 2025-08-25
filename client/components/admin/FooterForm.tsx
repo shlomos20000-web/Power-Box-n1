@@ -5,7 +5,7 @@ import {
   getAdminData,
   saveSection,
   FooterData,
-} from "@/lib/admin-storage-supabase";
+} from "@/lib/admin-storage-supabase-only";
 import {
   Settings,
   Plus,

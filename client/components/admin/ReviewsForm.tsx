@@ -13,7 +13,7 @@ import {
   saveSection,
   ReviewsData,
   ReviewData,
-} from "@/lib/admin-storage-supabase";
+} from "@/lib/admin-storage-supabase-only";
 import { Star, Plus, Trash2, Quote } from "lucide-react";
 import { Button } from "@/components/ui/button";
 

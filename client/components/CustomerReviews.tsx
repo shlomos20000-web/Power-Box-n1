@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Star, Quote } from "lucide-react";
-import { getAdminData, ReviewData } from "@/lib/admin-storage-supabase";
+import { getAdminData, ReviewData } from "@/lib/admin-storage-supabase-only";
 
 // Fallback data if admin data is not available
 const fallbackReviews: ReviewData[] = [

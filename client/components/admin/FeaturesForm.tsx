@@ -13,7 +13,7 @@ import {
   getAdminData,
   saveSection,
   FeatureData,
-} from "@/lib/admin-storage-supabase";
+} from "@/lib/admin-storage-supabase-only";
 import {
   Star,
   Package,

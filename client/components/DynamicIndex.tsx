@@ -39,7 +39,7 @@ import { CustomerReviews } from "@/components/CustomerReviews";
 import { ExitIntentPopup } from "@/components/ExitIntentPopup";
 import { useExitIntent } from "@/hooks/use-exit-intent";
 import { useRealtimeAdminData } from "@/hooks/use-realtime-admin-data";
-import { AdminData } from "@/lib/admin-storage-supabase";
+import { AdminData } from "@/lib/admin-storage-supabase-only";
 import { RealtimeUpdateNotification } from "@/components/RealtimeUpdateNotification";
 
 // Icon mapping for features
@@ -569,8 +569,8 @@ export default function DynamicIndex() {
                 transition={{ duration: 0.8, delay: 0.4 }}
                 className="inline-flex items-center gap-2 bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-semibold mb-4"
               >
-                <span>🔥</span>
-                <span>Bestseller - Limited Time Offer</span>
+                <span>{adminData.finalCta.badgeIcon}</span>
+                <span>{adminData.finalCta.badgeText}</span>
               </motion.div>
 
               <motion.h2
@@ -579,7 +579,7 @@ export default function DynamicIndex() {
                 transition={{ duration: 0.8, delay: 0.6 }}
                 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-4 leading-tight"
               >
-                Ready to Fuel Your Day?
+                {adminData.finalCta.mainTitle}
               </motion.h2>
 
               <motion.p
@@ -588,7 +588,7 @@ export default function DynamicIndex() {
                 transition={{ duration: 0.8, delay: 0.8 }}
                 className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto"
               >
-                Get your 42-count nutritious snack box today!
+                {adminData.finalCta.description}
               </motion.p>
             </div>
 
@@ -601,10 +601,10 @@ export default function DynamicIndex() {
                 transition={{ duration: 0.8, delay: 1 }}
                 className="text-center lg:text-left"
               >
-                {adminData.hero.productImages[0] && (
+                {adminData.finalCta.image && (
                   <img
-                    src={adminData.hero.productImages[0]}
-                    alt="Nutritious Snack Box"
+                    src={adminData.finalCta.image}
+                    alt={adminData.finalCta.mainTitle}
                     className="w-full max-w-md mx-auto lg:mx-0 rounded-2xl shadow-2xl"
                     loading="lazy"
                   />
@@ -631,14 +631,7 @@ export default function DynamicIndex() {
 
                   {/* Benefits with Checkmarks */}
                   <div className="space-y-3">
-                    {[
-                      "42 premium snacks included",
-                      "Subscribe & Save available",
-                      `Free ${adminData.trust.returnsDays}-day returns`,
-                      `Arrives by ${adminData.hero.deliveryDate}`,
-                      "Beautiful gift packaging",
-                      "Greeting card included",
-                    ].map((benefit, index) => (
+                    {adminData.finalCta.benefits.map((benefit, index) => (
                       <div key={index} className="flex items-center gap-3">
                         <div className="bg-green-100 rounded-full p-1 flex-shrink-0">
                           <Check className="h-4 w-4 text-green-600" />
@@ -657,41 +650,40 @@ export default function DynamicIndex() {
                   size="lg"
                   className="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-8 py-6 text-xl font-bold rounded-2xl shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300 touch-manipulation mb-6"
                 >
-                  Get Your Snack Box Now
+                  {adminData.finalCta.ctaButtonText}
                   <ShoppingCart className="ml-3 h-6 w-6" />
                 </Button>
 
                 {/* Trust Bar */}
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-sm text-gray-600">
-                  <div className="flex items-center gap-2">
-                    <Shield className="h-5 w-5 text-green-600" />
-                    <span className="font-medium">Secure Payment</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Truck className="h-5 w-5 text-blue-600" />
-                    <span className="font-medium">Fast Shipping</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <BadgeCheck className="h-5 w-5 text-purple-600" />
-                    <span className="font-medium">Satisfaction Guaranteed</span>
-                  </div>
+                  {adminData.finalCta.trustBarItems.map((item, index) => {
+                    const IconComponent = iconMap[item.icon] || Shield;
+                    return (
+                      <div key={index} className="flex items-center gap-2">
+                        <IconComponent
+                          className={`h-5 w-5 ${
+                            item.color === "green"
+                              ? "text-green-600"
+                              : item.color === "blue"
+                                ? "text-blue-600"
+                                : item.color === "purple"
+                                  ? "text-purple-600"
+                                  : item.color === "red"
+                                    ? "text-red-600"
+                                    : item.color === "orange"
+                                      ? "text-orange-600"
+                                      : "text-gray-600"
+                          }`}
+                        />
+                        <span className="font-medium">{item.text}</span>
+                      </div>
+                    );
+                  })}
                 </div>
               </motion.div>
             </div>
           </div>
         </motion.section>
-
-        {/* Admin Access Button - Fixed position */}
-        <div className="fixed bottom-4 left-4 z-50">
-          <Button
-            onClick={() => (window.location.href = "/admin")}
-            variant="outline"
-            size="sm"
-            className="bg-white/90 backdrop-blur border-gray-300 text-gray-700 hover:bg-white shadow-lg"
-          >
-            🔧 Admin
-          </Button>
-        </div>
 
         {/* Simple Footer */}
         <footer className="bg-slate-800 py-8">

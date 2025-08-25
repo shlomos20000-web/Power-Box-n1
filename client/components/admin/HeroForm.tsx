@@ -11,7 +11,7 @@ import {
   getAdminData,
   saveSection,
   HeroData,
-} from "@/lib/admin-storage-supabase";
+} from "@/lib/admin-storage-supabase-only";
 import { Home, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
