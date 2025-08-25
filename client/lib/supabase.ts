@@ -4,16 +4,22 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 // Debug Supabase configuration
-console.log('🔧 Supabase Configuration:');
-console.log('  URL:', supabaseUrl ? `${supabaseUrl.substring(0, 30)}...` : 'NOT SET');
-console.log('  Anon Key:', supabaseAnonKey ? `${supabaseAnonKey.substring(0, 20)}...` : 'NOT SET');
+console.log("🔧 Supabase Configuration:");
+console.log(
+  "  URL:",
+  supabaseUrl ? `${supabaseUrl.substring(0, 30)}...` : "NOT SET",
+);
+console.log(
+  "  Anon Key:",
+  supabaseAnonKey ? `${supabaseAnonKey.substring(0, 20)}...` : "NOT SET",
+);
 
 if (!supabaseUrl || !supabaseAnonKey) {
-  console.error('❌ Missing Supabase environment variables');
+  console.error("❌ Missing Supabase environment variables");
   throw new Error("Missing Supabase environment variables");
 }
 
-console.log('✅ Supabase client initializing...');
+console.log("✅ Supabase client initializing...");
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
@@ -28,7 +34,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   },
 });
 
-console.log('✅ Supabase client initialized successfully');
+console.log("✅ Supabase client initialized successfully");
 
 // Database types for type safety
 export interface Database {
@@ -79,16 +85,16 @@ export type Updates<T extends keyof Database["public"]["Tables"]> =
 
 // Test connection on load
 supabase
-  .from('admin_content')
-  .select('count')
+  .from("admin_content")
+  .select("count")
   .limit(1)
   .then(({ data, error }) => {
     if (error) {
-      console.error('❌ Supabase connection test failed:', error);
+      console.error("❌ Supabase connection test failed:", error);
     } else {
-      console.log('✅ Supabase connection test successful:', data);
+      console.log("✅ Supabase connection test successful:", data);
     }
   })
   .catch((error) => {
-    console.error('❌ Supabase connection test error:', error);
+    console.error("❌ Supabase connection test error:", error);
   });

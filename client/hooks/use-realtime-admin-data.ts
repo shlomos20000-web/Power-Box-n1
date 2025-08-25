@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
-import { getAdminData, type AdminData } from "@/lib/admin-storage-supabase-only";
+import {
+  getAdminData,
+  type AdminData,
+} from "@/lib/admin-storage-supabase-only";
 
 export function useRealtimeAdminData() {
   const [adminData, setAdminData] = useState<AdminData | null>(null);
@@ -39,7 +42,9 @@ export function useRealtimeAdminData() {
     const maxRetries = 3;
 
     const setupRealtimeSubscription = () => {
-      console.log(`Setting up real-time subscription (attempt ${retryCount + 1}/${maxRetries + 1})...`);
+      console.log(
+        `Setting up real-time subscription (attempt ${retryCount + 1}/${maxRetries + 1})...`,
+      );
 
       const channel = supabase
         .channel(`admin_content_changes_${Date.now()}`)
@@ -62,7 +67,10 @@ export function useRealtimeAdminData() {
                 console.log("Admin data updated via real-time subscription");
               }
             } catch (err) {
-              console.error("Error refreshing data after real-time update:", err);
+              console.error(
+                "Error refreshing data after real-time update:",
+                err,
+              );
               if (mounted) {
                 setError(
                   err instanceof Error ? err.message : "Failed to refresh data",
@@ -74,15 +82,17 @@ export function useRealtimeAdminData() {
         .subscribe((status, error) => {
           console.log("Real-time subscription status:", status);
 
-          if (status === 'SUBSCRIBED') {
-            console.log('✅ Real-time subscription active');
+          if (status === "SUBSCRIBED") {
+            console.log("✅ Real-time subscription active");
             retryCount = 0; // Reset retry count on successful connection
-          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-            console.warn('⚠️ Real-time subscription error:', status, error);
+          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            console.warn("⚠️ Real-time subscription error:", status, error);
 
             if (retryCount < maxRetries && mounted) {
               retryCount++;
-              console.log(`Retrying real-time subscription in 3 seconds... (${retryCount}/${maxRetries})`);
+              console.log(
+                `Retrying real-time subscription in 3 seconds... (${retryCount}/${maxRetries})`,
+              );
               setTimeout(() => {
                 if (mounted) {
                   supabase.removeChannel(channel);
@@ -90,8 +100,10 @@ export function useRealtimeAdminData() {
                 }
               }, 3000);
             } else {
-              console.error('❌ Real-time subscription failed after maximum retries');
-              console.log('💡 Falling back to periodic refresh mode');
+              console.error(
+                "❌ Real-time subscription failed after maximum retries",
+              );
+              console.log("💡 Falling back to periodic refresh mode");
 
               // Fall back to periodic refresh every 30 seconds
               const intervalId = setInterval(async () => {
@@ -100,15 +112,15 @@ export function useRealtimeAdminData() {
                     const updatedData = await getAdminData();
                     setAdminData(updatedData);
                   } catch (err) {
-                    console.error('Error in periodic refresh:', err);
+                    console.error("Error in periodic refresh:", err);
                   }
                 } else {
                   clearInterval(intervalId);
                 }
               }, 30000);
             }
-          } else if (status === 'CLOSED') {
-            console.log('🔌 Real-time subscription closed');
+          } else if (status === "CLOSED") {
+            console.log("🔌 Real-time subscription closed");
           }
         });
 
@@ -119,7 +131,7 @@ export function useRealtimeAdminData() {
 
     // Cleanup function
     return () => {
-      console.log('🧹 Cleaning up real-time subscription...');
+      console.log("🧹 Cleaning up real-time subscription...");
       mounted = false;
       if (channel) {
         supabase.removeChannel(channel);

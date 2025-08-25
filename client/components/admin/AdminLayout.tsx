@@ -14,7 +14,11 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { getAdminData, initializeSupabase, clearLocalStorage } from "@/lib/admin-storage-supabase-only";
+import {
+  getAdminData,
+  initializeSupabase,
+  clearLocalStorage,
+} from "@/lib/admin-storage-supabase-only";
 import { supabase } from "@/lib/supabase";
 
 interface AdminLayoutProps {
@@ -101,7 +105,7 @@ export function AdminLayout({
         const adminData = await getAdminData();
         setLastUpdated(adminData.lastUpdated);
       } catch (error) {
-        console.error('Failed to initialize admin:', error);
+        console.error("Failed to initialize admin:", error);
       }
     };
     loadData();

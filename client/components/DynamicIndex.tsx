@@ -662,12 +662,17 @@ export default function DynamicIndex() {
                       <div key={index} className="flex items-center gap-2">
                         <IconComponent
                           className={`h-5 w-5 ${
-                            item.color === "green" ? "text-green-600" :
-                            item.color === "blue" ? "text-blue-600" :
-                            item.color === "purple" ? "text-purple-600" :
-                            item.color === "red" ? "text-red-600" :
-                            item.color === "orange" ? "text-orange-600" :
-                            "text-gray-600"
+                            item.color === "green"
+                              ? "text-green-600"
+                              : item.color === "blue"
+                                ? "text-blue-600"
+                                : item.color === "purple"
+                                  ? "text-purple-600"
+                                  : item.color === "red"
+                                    ? "text-red-600"
+                                    : item.color === "orange"
+                                      ? "text-orange-600"
+                                      : "text-gray-600"
                           }`}
                         />
                         <span className="font-medium">{item.text}</span>
@@ -679,7 +684,6 @@ export default function DynamicIndex() {
             </div>
           </div>
         </motion.section>
-
 
         {/* Simple Footer */}
         <footer className="bg-slate-800 py-8">
