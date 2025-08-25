@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { getAdminData } from "@/lib/admin-storage-supabase";
+import { getAdminData, initializeSupabase } from "@/lib/admin-storage-supabase-only";
 import { supabase } from "@/lib/supabase";
 
 interface AdminLayoutProps {

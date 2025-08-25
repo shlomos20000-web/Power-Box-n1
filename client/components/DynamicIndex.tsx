@@ -39,7 +39,7 @@ import { CustomerReviews } from "@/components/CustomerReviews";
 import { ExitIntentPopup } from "@/components/ExitIntentPopup";
 import { useExitIntent } from "@/hooks/use-exit-intent";
 import { useRealtimeAdminData } from "@/hooks/use-realtime-admin-data";
-import { AdminData } from "@/lib/admin-storage-supabase";
+import { AdminData } from "@/lib/admin-storage-supabase-only";
 import { RealtimeUpdateNotification } from "@/components/RealtimeUpdateNotification";
 
 // Icon mapping for features
