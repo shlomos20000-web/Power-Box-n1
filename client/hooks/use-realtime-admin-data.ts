@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
-import { getAdminData, type AdminData } from "@/lib/admin-storage-supabase";
+import { getAdminData, type AdminData } from "@/lib/admin-storage-supabase-only";
 
 export function useRealtimeAdminData() {
   const [adminData, setAdminData] = useState<AdminData | null>(null);
